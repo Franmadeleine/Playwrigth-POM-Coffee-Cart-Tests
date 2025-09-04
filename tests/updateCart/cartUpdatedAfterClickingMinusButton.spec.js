@@ -1,27 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { MenuPage } from '../../src/pages/MenuPage';
+import { CartPage } from '../../src/pages/CartPage';
 
-test('Cart updated correctly after clicking minus for drinks', async ({
-  page,
-}) => {
-  await page.goto('https://coffee-cart.app/');
-  await page.getByTestId('Cappuccino').click();
-  await page.getByTestId('Espresso').click();
-  await page.getByLabel('Cart page').click();
-  await page.waitForURL('https://coffee-cart.app/cart');
+test('Cart updated correctly after clicking minus for drinks', async ({ page }) => {
+  const menuPage = new MenuPage(page);
+  const cartPage = new CartPage(page);
 
-  const cartLocator = page.getByRole('list').nth(1);
-  const espressoItem = cartLocator.getByRole('listitem').filter({
-    hasText: 'Espresso',
-  });
-  const cappuccinoItem = cartLocator.getByRole('listitem').filter({
-    hasText: 'Cappuccino',
-  });
+  await menuPage.goto();
+  await menuPage.addItem('Cappuccino');
+  await menuPage.addItem('Espresso');
+  await menuPage.goToCart();
 
-  await expect(espressoItem).toBeVisible();
-  await page.getByRole('button', { name: 'Remove one Espresso' }).click();
-  await expect(espressoItem).toBeHidden();
-  await expect(cappuccinoItem).toBeVisible();
-  await page.getByRole('button', { name: 'Remove one Cappuccino' }).click();
-  await expect(cappuccinoItem).toBeHidden();
-  await expect(page.getByText('No coffee, go add some.')).toBeVisible();
+  await cartPage.assertItemVisible('Espresso');
+  await cartPage.removeOneItem('Espresso');
+  await cartPage.assertItemHidden('Espresso');
+
+  await cartPage.assertItemVisible('Cappuccino');
+  await cartPage.removeOneItem('Cappuccino');
+  await cartPage.assertItemHidden('Cappuccino');
+
+  await cartPage.assertEmptyMessageVisible();
 });

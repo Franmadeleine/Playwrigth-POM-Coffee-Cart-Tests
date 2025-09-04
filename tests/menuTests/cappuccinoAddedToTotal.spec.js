@@ -1,7 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { MenuPage } from '../../src/pages/MenuPage';
 
-test('Cappuccino cost is added to Total on menu page', async ({ page }) => {
-  await page.goto('https://coffee-cart.app/');
-  await page.getByTestId('Cappuccino').click();
-  await expect(page.getByTestId('checkout')).toContainText('Total: $19.00');
+test('valor do Cappuccino no $19.00 é corretamente no total', async ({ page }) => {
+  const menuPage = new MenuPage(page);
+
+  await menuPage.goto();
+  await menuPage.addItem('Cappuccino'); 
+  await menuPage.assertTotalIs('$19.00');
 });
